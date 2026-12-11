@@ -1,0 +1,12 @@
+{
+  "name": "@ekipman/server",
+  "version": "1.0.0",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@ekipman/core": "1.0.0"
+  }
+}

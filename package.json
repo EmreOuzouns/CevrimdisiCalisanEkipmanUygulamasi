@@ -1,0 +1,18 @@
+{
+  "name": "yazlab1-ekipman-takip",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "core",
+    "cli",
+    "server"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=core && npm run build --workspace=cli && npm run build --workspace=server",
+    "test": "npm test --workspace=core"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}

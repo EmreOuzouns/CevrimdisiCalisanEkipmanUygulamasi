@@ -1,18 +1,21 @@
-# Gradle & Build
-.gradle/
-.kotlin/
-build/
-*/build/
-!gradle/wrapper/gradle-wrapper.jar
+# Node.js & TypeScript
+node_modules/
+*/node_modules/
+dist/
+*/dist/
+*.tsbuildinfo
 
-# Local IDE / SDK paths
-local.properties
+# Expo & React Native
+.expo/
+*/.expo/
+web-build/
+
+# IDE & OS
 .idea/
-*.iml
 .vscode/
-
-# OS & Temp
 .DS_Store
 Thumbs.db
+
+# Outputs & Report (yerelde kalir, GitHub'a gonderilmez)
 sonuclar.jsonl
 rapor/

@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Ekipman Takip",
+    "slug": "ekipman-takip",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "com.ekipman.app",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.INTERNET"
+      ]
+    },
+    "plugins": [
+      "expo-sqlite",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Ekipman QR kodlarını okutmak için kamera izni gereklidir."
+        }
+      ]
+    ]
+  }
+}
