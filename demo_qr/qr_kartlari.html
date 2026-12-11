@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Demo QR Kodları (K9 Biçimi)</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; padding: 24px; }
+    h1 { margin-bottom: 6px; }
+    p { color: #475569; margin-bottom: 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; text-align: center; }
+    .bad { border-color: #ef4444; background: #fef2f2; }
+    .code { font-family: monospace; font-size: 16px; font-weight: bold; margin-top: 10px; }
+    .desc { font-size: 13px; color: #475569; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Ekipman Demo QR Kodları</h1>
+  <p>K9 kuralı: <code>EKP-&lt;ekipman&gt;-&lt;kontrol&gt;</code> (ASCII toplamı mod 100). Emülatörde veya gerçek cihazda taratabilir ya da metinleri elle girebilirsiniz.</p>
+  <div class="grid">
+    <div class="card">
+      <div class="code">EKP-E1-18</div>
+      <div class="desc">E1 • STM32 geliştirme kartı (69+49 = 118 → 18)</div>
+    </div>
+    <div class="card">
+      <div class="code">EKP-E2-19</div>
+      <div class="desc">E2 • Raspberry Pi (69+50 = 119 → 19)</div>
+    </div>
+    <div class="card">
+      <div class="code">EKP-E3-20</div>
+      <div class="desc">E3 • VR gözlüğü (69+51 = 120 → 20)</div>
+    </div>
+    <div class="card bad">
+      <div class="code">EKP-E2-91</div>
+      <div class="desc">Hatalı kontrol hanesi (beklenen 19, verilen 91 → QR_GECERSIZ)</div>
+    </div>
+  </div>
+</body>
+</html>

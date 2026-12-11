@@ -1,0 +1,26 @@
+{
+  "ayarlar": { "pil_esigi": 20, "mobil_paket": 2, "ilk_bekleme_sn": 5, "en_fazla_bekleme_sn": 40 },
+  "roller": {
+    "OGRENCI": { "en_fazla_ekipman": 2 },
+    "ARASTIRMACI": { "en_fazla_ekipman": 4 }
+  },
+  "kullanicilar": [
+    { "id": "u1", "ad": "Ayşe Kaya", "rol": "OGRENCI" },
+    { "id": "u2", "ad": "Mehmet Yılmaz", "rol": "OGRENCI" },
+    { "id": "u3", "ad": "Dr. Ali Demir", "rol": "ARASTIRMACI" }
+  ],
+  "ekipmanlar": [
+    { "id": "E1", "ad": "STM32 geliştirme kartı" },
+    { "id": "E2", "ad": "Raspberry Pi" },
+    { "id": "E3", "ad": "VR gözlüğü" }
+  ],
+  "malzemeler": [
+    { "id": "M1", "ad": "PLA filament makarası", "stok": 2 },
+    { "id": "M2", "ad": "microSD kart", "stok": 7 }
+  ],
+  "cihazlar": [
+    { "id": "T1", "no": 1, "ad": "Gömülü sistemler laboratuvarı tableti" },
+    { "id": "T2", "no": 2, "ad": "Ağ laboratuvarı tableti" },
+    { "id": "T3", "no": 3, "ad": "Bodrum laboratuvar tableti" }
+  ]
+}

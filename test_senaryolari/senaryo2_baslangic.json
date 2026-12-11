@@ -1,0 +1,18 @@
+{
+  "ayarlar": { "pil_esigi": 20, "mobil_paket": 2, "ilk_bekleme_sn": 5, "en_fazla_bekleme_sn": 15 },
+  "roller": {
+    "OGRENCI": { "en_fazla_ekipman": 2 }
+  },
+  "kullanicilar": [
+    { "id": "u1", "ad": "Ece Yildiz", "rol": "OGRENCI" }
+  ],
+  "ekipmanlar": [
+    { "id": "E1", "ad": "Arduino Mega" }
+  ],
+  "malzemeler": [
+    { "id": "M1", "ad": "Jumper Kablo", "stok": 10 }
+  ],
+  "cihazlar": [
+    { "id": "T1", "no": 1, "ad": "Tablet 1" }
+  ]
+}

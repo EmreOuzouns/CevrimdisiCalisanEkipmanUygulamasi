@@ -1,0 +1,22 @@
+{
+  "ayarlar": { "pil_esigi": 25, "mobil_paket": 1, "ilk_bekleme_sn": 4, "en_fazla_bekleme_sn": 16 },
+  "roller": {
+    "OGRENCI": { "en_fazla_ekipman": 1 },
+    "ARASTIRMACI": { "en_fazla_ekipman": 3 }
+  },
+  "kullanicilar": [
+    { "id": "u1", "ad": "Zeynep Ak", "rol": "OGRENCI" },
+    { "id": "u2", "ad": "Can Demir", "rol": "ARASTIRMACI" }
+  ],
+  "ekipmanlar": [
+    { "id": "E1", "ad": "Osiloskop" },
+    { "id": "E2", "ad": "Lojik Analizör" }
+  ],
+  "malzemeler": [
+    { "id": "M1", "ad": "Lehim Teli", "stok": 5 }
+  ],
+  "cihazlar": [
+    { "id": "T1", "no": 1, "ad": "Tablet 1" },
+    { "id": "T2", "no": 2, "ad": "Tablet 2" }
+  ]
+}

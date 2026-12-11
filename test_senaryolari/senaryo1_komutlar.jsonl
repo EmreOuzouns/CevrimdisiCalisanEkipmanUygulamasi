@@ -1,0 +1,12 @@
+{"komut":"cihaz_durumu","cihaz":"T1","ag":"YOK"}
+{"komut":"islem","cihaz":"T1","tur":"ODUNC","qr":"EKP-E1-18","kullanici":"u1"}
+{"komut":"islem","cihaz":"T1","tur":"ODUNC","qr":"EKP-E2-19","kullanici":"u1"}
+{"komut":"islem","cihaz":"T2","tur":"ODUNC","qr":"EKP-E1-18","kullanici":"u2"}
+{"komut":"islem","cihaz":"T2","tur":"TUKET","malzeme":"M1","adet":3}
+{"komut":"cihaz_durumu","cihaz":"T2","ag":"MOBIL"}
+{"komut":"senkron","cihaz":"T2"}
+{"komut":"senkron","cihaz":"T2"}
+{"komut":"cihaz_durumu","cihaz":"T1","ag":"WIFI"}
+{"komut":"senkron","cihaz":"T1"}
+{"komut":"sorgu","yer":"T2"}
+{"komut":"sorgu","yer":"SUNUCU"}

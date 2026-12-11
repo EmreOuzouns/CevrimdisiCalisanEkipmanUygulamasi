@@ -1,0 +1,17 @@
+{"komut":"cihaz_durumu","cihaz":"T1","ag":"YOK"}
+{"komut":"senkron","cihaz":"T1"}
+{"komut":"zaman","saniye":5}
+{"komut":"senkron","cihaz":"T1"}
+{"komut":"zaman","saniye":15}
+{"komut":"senkron","cihaz":"T1"}
+{"komut":"zaman","saniye":14}
+{"komut":"kapat","cihaz":"T1"}
+{"komut":"ac","cihaz":"T1"}
+{"komut":"cihaz_durumu","cihaz":"T1","ag":"WIFI","pil":15}
+{"komut":"senkron","cihaz":"T1"}
+{"komut":"cihaz_durumu","cihaz":"T1","pil":80}
+{"komut":"islem","cihaz":"T1","tur":"TUKET","malzeme":"M1","adet":4,"kapanma":true}
+{"komut":"ac","cihaz":"T1"}
+{"komut":"islem","cihaz":"T1","tur":"TUKET","malzeme":"M1","adet":4}
+{"komut":"senkron","cihaz":"T1"}
+{"komut":"sorgu","yer":"SUNUCU"}

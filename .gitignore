@@ -1,0 +1,18 @@
+# Gradle & Build
+.gradle/
+.kotlin/
+build/
+*/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local IDE / SDK paths
+local.properties
+.idea/
+*.iml
+.vscode/
+
+# OS & Temp
+.DS_Store
+Thumbs.db
+sonuclar.jsonl
+rapor/

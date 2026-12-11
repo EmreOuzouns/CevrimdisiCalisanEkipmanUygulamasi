@@ -1,0 +1,17 @@
+﻿{"no":1,"komut":"cihaz_durumu","durum":"TAMAM"}
+{"no":2,"komut":"senkron","durum":"RED","kod":"BAGLANTI_YOK"}
+{"no":3,"komut":"zaman","durum":"TAMAM"}
+{"no":4,"komut":"senkron","durum":"RED","kod":"BAGLANTI_YOK"}
+{"no":5,"komut":"zaman","durum":"TAMAM"}
+{"no":6,"komut":"senkron","durum":"RED","kod":"BAGLANTI_YOK"}
+{"no":7,"komut":"zaman","durum":"RED","kod":"ZAMAN_GERI"}
+{"no":8,"komut":"kapat","durum":"TAMAM"}
+{"no":9,"komut":"ac","durum":"TAMAM"}
+{"no":10,"komut":"cihaz_durumu","durum":"TAMAM"}
+{"no":11,"komut":"senkron","durum":"RED","kod":"PIL_DUSUK"}
+{"no":12,"komut":"cihaz_durumu","durum":"TAMAM"}
+{"no":13,"komut":"islem","durum":"RED","kod":"UYGULAMA_KAPANDI"}
+{"no":14,"komut":"ac","durum":"TAMAM"}
+{"no":15,"komut":"islem","durum":"TAMAM","islem_id":"T1-1","saat":1}
+{"no":16,"komut":"senkron","durum":"TAMAM","gonderilen":1,"tekrar":0,"alinan":0,"saat":1,"kalan":0,"sonuclar":[{"islem_id":"T1-1","durum":"KABUL"}],"degisenler":[]}
+{"no":17,"komut":"sorgu","durum":"TAMAM","ekipmanlar":{"E1":null},"stok":{"M1":6},"islemler":[{"islem_id":"T1-1","saat":1,"durum":"KABUL"}]}
