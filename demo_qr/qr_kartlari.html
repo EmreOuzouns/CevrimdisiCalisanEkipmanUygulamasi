@@ -4,36 +4,270 @@
   <meta charset="UTF-8" />
   <title>Demo QR Kodları (K9 Biçimi)</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; padding: 24px; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; padding: 24px; max-width: 960px; margin: 0 auto; }
     h1 { margin-bottom: 6px; }
-    p { color: #475569; margin-bottom: 24px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
-    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; text-align: center; }
+    p { color: #475569; margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
     .bad { border-color: #ef4444; background: #fef2f2; }
+    .qr-box { display: inline-block; background: #fff; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; }
     .code { font-family: monospace; font-size: 16px; font-weight: bold; margin-top: 10px; }
     .desc { font-size: 13px; color: #475569; margin-top: 4px; }
+    .custom { margin-top: 28px; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .custom input { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; font-family: monospace; width: 180px; }
+    .custom button { padding: 9px 14px; border: none; border-radius: 8px; background: #0f766e; color: #fff; font-weight: 600; cursor: pointer; }
   </style>
 </head>
 <body>
   <h1>Ekipman Demo QR Kodları</h1>
-  <p>K9 kuralı: <code>EKP-&lt;ekipman&gt;-&lt;kontrol&gt;</code> (ASCII toplamı mod 100). Emülatörde veya gerçek cihazda taratabilir ya da metinleri elle girebilirsiniz.</p>
-  <div class="grid">
-    <div class="card">
-      <div class="code">EKP-E1-18</div>
-      <div class="desc">E1 • STM32 geliştirme kartı (69+49 = 118 → 18)</div>
+  <p>K9 kuralı: <code>EKP-&lt;ekipman&gt;-&lt;kontrol&gt;</code> (ASCII toplamı mod 100). Kamerayla okutabilir veya metinleri elle girebilirsiniz.</p>
+
+  <div class="grid" id="kartlar"></div>
+
+  <div class="custom">
+    <div>
+      <strong>Özel QR Üret (K9):</strong>
+      <div class="desc">Yeni ekipman ID girin (örn. E4)</div>
     </div>
-    <div class="card">
-      <div class="code">EKP-E2-19</div>
-      <div class="desc">E2 • Raspberry Pi (69+50 = 119 → 19)</div>
-    </div>
-    <div class="card">
-      <div class="code">EKP-E3-20</div>
-      <div class="desc">E3 • VR gözlüğü (69+51 = 120 → 20)</div>
-    </div>
-    <div class="card bad">
-      <div class="code">EKP-E2-91</div>
-      <div class="desc">Hatalı kontrol hanesi (beklenen 19, verilen 91 → QR_GECERSIZ)</div>
-    </div>
+    <input id="ekipmanInput" type="text" value="E4" placeholder="Ekipman ID" />
+    <button onclick="ozelQrUret()">QR Oluştur</button>
+    <div id="ozelSonuc" style="display:flex; align-items:center; gap:12px;"></div>
   </div>
+
+  <script>
+    // Standart QR Kod (Model 2, Version 1-3, Byte Modu, ECC-L) — Cevrimdisi saf JS uretici
+    const QR = (() => {
+      const GF_EXP = new Uint8Array(512);
+      const GF_LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        GF_EXP[i] = x;
+        GF_LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+
+      const gfMul = (a, b) => (a === 0 || b === 0 ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]]);
+
+      function rsGenPoly(deg) {
+        let p = [1];
+        for (let i = 0; i < deg; i++) {
+          const next = new Array(p.length + 1).fill(0);
+          for (let j = 0; j < p.length; j++) {
+            next[j] ^= p[j];
+            next[j + 1] ^= gfMul(p[j], GF_EXP[i]);
+          }
+          p = next;
+        }
+        return p;
+      }
+
+      function rsEncode(data, ecCount) {
+        const gen = rsGenPoly(ecCount);
+        const res = new Uint8Array(data.length + ecCount);
+        res.set(data);
+        for (let i = 0; i < data.length; i++) {
+          const factor = res[i];
+          if (factor !== 0) {
+            for (let j = 0; j < gen.length; j++) {
+              res[i + j] ^= gfMul(gen[j], factor);
+            }
+          }
+        }
+        return res.slice(data.length);
+      }
+
+      // Version 1 (19 data, 7 ec), Version 2 (34 data, 10 ec), Version 3 (55 data, 15 ec) — ECC Level L
+      const SPECS = [
+        null,
+        { size: 21, dataBytes: 19, ecBytes: 7, align: [] },
+        { size: 25, dataBytes: 34, ecBytes: 10, align: [6, 18] },
+        { size: 29, dataBytes: 55, ecBytes: 15, align: [6, 22] }
+      ];
+
+      function placeFinder(mat, fixed, r, c) {
+        for (let dr = -1; dr <= 7; dr++) {
+          for (let dc = -1; dc <= 7; dc++) {
+            const rr = r + dr, cc = c + dc;
+            if (rr < 0 || cc < 0 || rr >= mat.length || cc >= mat.length) continue;
+            const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+            const inRing = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+            const inCenter = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+            mat[rr][cc] = inOuter && (inRing || inCenter) ? 1 : 0;
+            fixed[rr][cc] = true;
+          }
+        }
+      }
+
+      function placeAlign(mat, fixed, r, c) {
+        for (let dr = -2; dr <= 2; dr++) {
+          for (let dc = -2; dc <= 2; dc++) {
+            const rr = r + dr, cc = c + dc;
+            if (fixed[rr][cc]) return;
+          }
+        }
+        for (let dr = -2; dr <= 2; dr++) {
+          for (let dc = -2; dc <= 2; dc++) {
+            mat[r + dr][c + dc] = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0) ? 1 : 0;
+            fixed[r + dr][c + dc] = true;
+          }
+        }
+      }
+
+      function encode(text) {
+        const bytes = new TextEncoder().encode(text);
+        let ver = 1;
+        while (ver < SPECS.length && bytes.length + 2 > SPECS[ver].dataBytes) ver++;
+        if (ver >= SPECS.length) throw new Error('Metin çok uzun');
+        const spec = SPECS[ver];
+
+        // Bit stream: Mode 0100 (Byte), 8-bit length, data, terminator, pad
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+        };
+        pushBits(0b0100, 4);
+        pushBits(bytes.length, 8);
+        for (const b of bytes) pushBits(b, 8);
+        const totalBits = spec.dataBytes * 8;
+        pushBits(0, Math.min(4, totalBits - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+        const padBytes = [0xec, 0x11];
+        let pi = 0;
+        while (bits.length < totalBits) {
+          pushBits(padBytes[pi % 2], 8);
+          pi++;
+        }
+
+        const data = new Uint8Array(spec.dataBytes);
+        for (let i = 0; i < spec.dataBytes; i++) {
+          let v = 0;
+          for (let b = 0; b < 8; b++) v = (v << 1) | bits[i * 8 + b];
+          data[i] = v;
+        }
+        const ec = rsEncode(data, spec.ecBytes);
+        const full = new Uint8Array(data.length + ec.length);
+        full.set(data);
+        full.set(ec, data.length);
+
+        const n = spec.size;
+        const mat = Array.from({ length: n }, () => new Uint8Array(n));
+        const fixed = Array.from({ length: n }, () => Array(n).fill(false));
+
+        placeFinder(mat, fixed, 0, 0);
+        placeFinder(mat, fixed, 0, n - 7);
+        placeFinder(mat, fixed, n - 7, 0);
+
+        for (let i = 8; i < n - 8; i++) {
+          mat[6][i] = i % 2 === 0 ? 1 : 0; fixed[6][i] = true;
+          mat[i][6] = i % 2 === 0 ? 1 : 0; fixed[i][6] = true;
+        }
+        for (const r of spec.align) {
+          for (const c of spec.align) placeAlign(mat, fixed, r, c);
+        }
+        mat[n - 8][8] = 1; fixed[n - 8][8] = true;
+
+        // Reserve format info cells
+        for (let i = 0; i < 9; i++) {
+          if (i !== 6) { fixed[8][i] = true; fixed[i][8] = true; }
+        }
+        for (let i = 0; i < 8; i++) {
+          fixed[8][n - 1 - i] = true;
+          fixed[n - 1 - i][8] = true;
+        }
+
+        // Place data bits (mask 0: (r + c) % 2 === 0)
+        let bitIdx = 0;
+        let up = true;
+        for (let col = n - 1; col > 0; col -= 2) {
+          if (col === 6) col--;
+          for (let i = 0; i < n; i++) {
+            const r = up ? n - 1 - i : i;
+            for (const c of [col, col - 1]) {
+              if (!fixed[r][c]) {
+                const bit = bitIdx < full.length * 8 ? (full[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1 : 0;
+                bitIdx++;
+                mat[r][c] = bit ^ ((r + c) % 2 === 0 ? 1 : 0);
+              }
+            }
+          }
+          up = !up;
+        }
+
+        // Format info for ECC-L (01) + Mask 0 (000) -> 0x77c4 (15 bits: 111011111000100)
+        const fmt = 0x77c4;
+        for (let i = 0; i < 15; i++) {
+          const b = (fmt >> (14 - i)) & 1;
+          if (i < 6) mat[8][i] = b;
+          else if (i < 8) mat[8][i + 1] = b;
+          else mat[8][n - 15 + i] = b;
+
+          if (i < 7) mat[n - 1 - i][8] = b;
+          else if (i < 9) mat[15 - i][8] = b;
+          else mat[14 - i][8] = b;
+        }
+
+        return mat;
+      }
+
+      function toSvg(text, px = 150) {
+        const mat = encode(text);
+        const n = mat.length;
+        const quiet = 2;
+        const total = n + quiet * 2;
+        let rects = '';
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (mat[r][c]) {
+              rects += `<rect x="${c + quiet}" y="${r + quiet}" width="1" height="1"/>`;
+            }
+          }
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges"><rect width="${total}" height="${total}" fill="#fff"/><g fill="#0f172a">${rects}</g></svg>`;
+      }
+
+      return { toSvg };
+    })();
+
+    const ORNEKLER = [
+      { kod: 'EKP-E1-18', aciklama: 'E1 • STM32 geliştirme kartı (69+49 = 118 → 18)', hatali: false },
+      { kod: 'EKP-E2-19', aciklama: 'E2 • Raspberry Pi (69+50 = 119 → 19)', hatali: false },
+      { kod: 'EKP-E3-20', aciklama: 'E3 • VR gözlüğü (69+51 = 120 → 20)', hatali: false },
+      { kod: 'EKP-E2-91', aciklama: 'Hatalı kontrol hanesi (beklenen 19, verilen 91 → QR_GECERSIZ)', hatali: true }
+    ];
+
+    const kartlarEl = document.getElementById('kartlar');
+    for (const o of ORNEKLER) {
+      const div = document.createElement('div');
+      div.className = 'card' + (o.hatali ? ' bad' : '');
+      div.innerHTML = `
+        <div class="qr-box">${QR.toSvg(o.kod, 156)}</div>
+        <div class="code">${o.kod}</div>
+        <div class="desc">${o.aciklama}</div>
+      `;
+      kartlarEl.appendChild(div);
+    }
+
+    function ozelQrUret() {
+      const id = document.getElementById('ekipmanInput').value.trim();
+      if (!/^[A-Za-z0-9]+$/.test(id)) {
+        alert('Ekipman ID yalnızca harf ve rakam içermelidir.');
+        return;
+      }
+      let toplam = 0;
+      for (let i = 0; i < id.length; i++) toplam += id.charCodeAt(i);
+      const kontrol = String(toplam % 100).padStart(2, '0');
+      const qrMetni = `EKP-${id}-${kontrol}`;
+      document.getElementById('ozelSonuc').innerHTML = `
+        <div class="qr-box">${QR.toSvg(qrMetni, 110)}</div>
+        <div>
+          <div class="code">${qrMetni}</div>
+          <div class="desc">ASCII toplamı: ${toplam}, mod 100: ${kontrol}</div>
+        </div>
+      `;
+    }
+    ozelQrUret();
+  </script>
 </body>
 </html>

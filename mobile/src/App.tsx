@@ -1,20 +1,28 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
+  Animated,
+  AppState,
   BackHandler,
-  Modal,
+  Easing,
+  KeyboardAvoidingView,
+  PanResponder,
+  Platform,
+  Pressable,
   SafeAreaView,
   ScrollView,
+  StatusBar,
   StyleSheet,
-  Switch,
   Text,
-  TextInput,
   TouchableOpacity,
+  useWindowDimensions,
   View
 } from 'react-native';
 import NetInfo, { NetInfoStateType } from '@react-native-community/netinfo';
 import * as Battery from 'expo-battery';
-import { CameraView, useCameraPermissions } from 'expo-camera';
+import { useCameraPermissions } from 'expo-camera';
+import { Boxes, Home, RefreshCw, Settings, Users } from 'lucide-react-native';
 import {
   AgTuru,
   BaslangicVerisi,
@@ -34,14 +42,18 @@ import {
   veritabaniniHazirla
 } from './db/yerelVeriTabani';
 import { baslangicGetir, sunucuyaSenkronGonder } from './api/sunucuIstemcisi';
-
-type Sekme = 'islem' | 'durum' | 'senkron' | 'deneme';
-
-interface EkranMesaji {
-  baslik: string;
-  detay: string;
-  hataMi: boolean;
-}
+import { DurumHeader } from './components/DurumHeader';
+import { KurulumEkrani } from './components/KurulumEkrani';
+import { QrTaramaModali } from './components/QrTaramaModali';
+import { UstBildirim } from './components/UstBildirim';
+import { AnaSayfaEkrani } from './screens/AnaSayfaEkrani';
+import { AyarlarEkrani } from './screens/AyarlarEkrani';
+import { EnvanterEkrani } from './screens/EnvanterEkrani';
+import { IslemEkrani } from './screens/IslemEkrani';
+import { KullanicilarEkrani } from './screens/KullanicilarEkrani';
+import { SenkronEkrani } from './screens/SenkronEkrani';
+import { RENKLER } from './theme';
+import { EkranMesaji, Sekme, SonSenkronIstatistik } from './types';
 
 export default function App() {
   const motorRef = useRef<CihazMotoru | null>(null);
@@ -55,14 +67,20 @@ export default function App() {
   const [kurulumHatasi, setKurulumHatasi] = useState<string | null>(null);
   const [yukleniyor, setYukleniyor] = useState(false);
 
-  // Durum ve Gorunum
-  const [sekme, setSekme] = useState<Sekme>('islem');
+  // Navigasyon ve Durum
+  const { width: ekranGenisligi, height: ekranYuksekligi } = useWindowDimensions();
+  const [sekme, setSekme] = useState<Sekme>('anasayfa');
+  const [stackEkran, setStackEkran] = useState<'gecmis' | null>(null);
+  const stackSlideX = useRef(new Animated.Value(0)).current;
+  const [islemSheetAcik, setIslemSheetAcik] = useState(false);
+  const sheetSlideY = useRef(new Animated.Value(0)).current;
+  const sheetFade = useRef(new Animated.Value(0)).current;
   const [saat, setSaat] = useState(0);
   const [bekleyenler, setBekleyenler] = useState<Islem[]>([]);
   const [bilinenler, setBilinenler] = useState<Islem[]>([]);
   const [gorunum, setGorunum] = useState<SistemGorunumu | null>(null);
 
-  // Sistem & Deneme Paneli
+  // Sistem & Demo Kontrol Paneli
   const [sistemAgi, setSistemAgi] = useState<AgTuru>('WIFI');
   const [sistemPili, setSistemPili] = useState(100);
   const [denemeAgi, setDenemeAgi] = useState<AgTuru | null>(null);
@@ -82,10 +100,10 @@ export default function App() {
   const [kameraIzni, izinIste] = useCameraPermissions();
 
   // Geri bildirimler
-  const [sonIslemMesaji, setSonIslemMesaji] = useState<EkranMesaji | null>(null);
-  const [sonSenkronMesaji, setSonSenkronMesaji] = useState<EkranMesaji | null>(null);
+  const [sonIstatistik, setSonIstatistik] = useState<SonSenkronIstatistik | null>(null);
   const [geriAlinanlar, setGeriAlinanlar] = useState<Islem[]>([]);
   const [senkronCalisiyor, setSenkronCalisiyor] = useState(false);
+  const [ustBildirim, setUstBildirim] = useState<EkranMesaji | null>(null);
 
   const etkinAg: AgTuru = denemeAgi ?? sistemAgi;
   const etkinPil: number = denemePili ?? sistemPili;
@@ -122,8 +140,14 @@ export default function App() {
     setHazir(true);
   }, []);
 
-  // Sistem ag ve pil dinleyicileri
+  // Sistem ag, pil ve yasam dongusu dinleyicileri (yalnizca acilista bir kez baglanir)
   useEffect(() => {
+    const appStateSub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active' && motorRef.current && !motorRef.current.acik) {
+        motorRef.current.ac();
+      }
+    });
+
     const netUnsub = NetInfo.addEventListener((state) => {
       let yeniAg: AgTuru = 'YOK';
       if (state.isConnected) {
@@ -144,10 +168,121 @@ export default function App() {
     });
 
     return () => {
+      appStateSub.remove();
       netUnsub();
       batSub.remove();
     };
   }, []);
+
+  const stackAc = (hedef: 'gecmis') => {
+    stackSlideX.setValue(ekranGenisligi);
+    setStackEkran(hedef);
+    Animated.timing(stackSlideX, {
+      toValue: 0,
+      duration: 320,
+      easing: Easing.bezier(0.22, 1, 0.36, 1),
+      useNativeDriver: true
+    }).start();
+  };
+
+  const stackKapat = () => {
+    if (stackEkran === null) return;
+    Animated.timing(stackSlideX, {
+      toValue: ekranGenisligi,
+      duration: 280,
+      easing: Easing.bezier(0.4, 0, 0.2, 1),
+      useNativeDriver: true
+    }).start(({ finished }) => {
+      if (finished) {
+        setStackEkran(null);
+      }
+    });
+  };
+
+  const islemSheetAc = (tur: IslemTuru) => {
+    setSeciliTur(tur);
+    sheetSlideY.setValue(ekranYuksekligi * 0.75);
+    sheetFade.setValue(0);
+    setIslemSheetAcik(true);
+    Animated.parallel([
+      Animated.timing(sheetFade, {
+        toValue: 1,
+        duration: 240,
+        useNativeDriver: true
+      }),
+      Animated.timing(sheetSlideY, {
+        toValue: 0,
+        duration: 320,
+        easing: Easing.bezier(0.22, 1, 0.36, 1),
+        useNativeDriver: true
+      })
+    ]).start();
+  };
+
+  const islemSheetKapatRef = useRef<() => void>(() => {});
+
+  const islemSheetKapat = () => {
+    if (!islemSheetAcik) return;
+    Animated.parallel([
+      Animated.timing(sheetFade, {
+        toValue: 0,
+        duration: 220,
+        useNativeDriver: true
+      }),
+      Animated.timing(sheetSlideY, {
+        toValue: ekranYuksekligi * 0.75,
+        duration: 260,
+        easing: Easing.bezier(0.4, 0, 0.2, 1),
+        useNativeDriver: true
+      })
+    ]).start(({ finished }) => {
+      if (finished) {
+        setIslemSheetAcik(false);
+      }
+    });
+  };
+  islemSheetKapatRef.current = islemSheetKapat;
+
+  const sheetPanResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: (_, gs) => Math.abs(gs.dy) > 4,
+      onPanResponderMove: (_, gs) => {
+        if (gs.dy > 0) {
+          sheetSlideY.setValue(gs.dy);
+        }
+      },
+      onPanResponderRelease: (_, gs) => {
+        if (gs.dy > 80 || gs.vy > 0.6) {
+          islemSheetKapatRef.current();
+        } else {
+          Animated.spring(sheetSlideY, {
+            toValue: 0,
+            useNativeDriver: true,
+            damping: 20,
+            stiffness: 220
+          }).start();
+        }
+      }
+    })
+  ).current;
+
+  // Fiziksel geri tusu ile acik sheet veya stack ekrani kapatma
+  useEffect(() => {
+    const backSub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (kameraAcik) return false;
+      if (islemSheetAcik) {
+        islemSheetKapat();
+        return true;
+      }
+      if (stackEkran !== null) {
+        stackKapat();
+        return true;
+      }
+      return false;
+    });
+    return () => backSub.remove();
+  }, [stackEkran, islemSheetAcik, kameraAcik]);
 
   // Ag veya pil degistiginde motoru guncelle, baglanti geri geldiyse otomatik senkron dene
   useEffect(() => {
@@ -213,7 +348,7 @@ export default function App() {
         return;
       }
       if (!denetim.basarili) {
-        setSonIslemMesaji({
+        setUstBildirim({
           baslik: `İşlem Reddedildi (${denetim.kod})`,
           detay: HATA_ACIKLAMALARI[denetim.kod],
           hataMi: true
@@ -234,13 +369,13 @@ export default function App() {
 
     if (sonuc.basarili) {
       gorunumuYenile();
-      setSonIslemMesaji({
+      setUstBildirim({
         baslik: `Yerel Kayıt Başarılı (${sonuc.islem.islem_id})`,
-        detay: `Saat: ${sonuc.islem.saat} • Durum: YEREL`,
+        detay: `Mantıksal Saat: ${sonuc.islem.saat} • Durum: YEREL`,
         hataMi: false
       });
     } else {
-      setSonIslemMesaji({
+      setUstBildirim({
         baslik: `İşlem Reddedildi (${sonuc.kod})`,
         detay: HATA_ACIKLAMALARI[sonuc.kod],
         hataMi: true
@@ -267,459 +402,424 @@ export default function App() {
         if (sonuc.degisenler.length > 0) {
           setGeriAlinanlar(sonuc.degisenler);
         }
-        setSonSenkronMesaji({
-          baslik: otomatik ? 'Otomatik Senkronizasyon Tamamlandı' : 'Senkronizasyon Tamamlandı',
-          detay: `Gönderilen: ${sonuc.gonderilen}, Tekrar: ${sonuc.tekrar}, Alınan: ${sonuc.alinan}, Kalan: ${sonuc.kalan}`,
-          hataMi: false
+        const simdiEtiket = new Date().toLocaleTimeString('tr-TR', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
         });
+        setSonIstatistik({
+          gonderilen: sonuc.gonderilen,
+          alinan: sonuc.alinan,
+          tekrar: sonuc.tekrar,
+          kalan: sonuc.kalan,
+          saat: sonuc.saat,
+          zamanEtiketi: simdiEtiket
+        });
+        const senkronBildirim: EkranMesaji = {
+          baslik: otomatik ? 'Otomatik Senkronizasyon Tamamlandı' : 'Senkronizasyon Tamamlandı',
+          detay:
+            sonuc.degisenler.length > 0
+              ? `${sonuc.degisenler.length} işlem geri alındı! Gönderilen: ${sonuc.gonderilen}, Alınan: ${sonuc.alinan}`
+              : `Gönderilen: ${sonuc.gonderilen}, Alınan: ${sonuc.alinan}, Tekrar: ${sonuc.tekrar}, Kalan: ${sonuc.kalan}`,
+          hataMi: sonuc.degisenler.length > 0
+        };
+        setUstBildirim(senkronBildirim);
       } else {
         const kalanSn = Math.max(0, m.sonrakiDeneme - simdiSn);
         const ek = sonuc.kod === 'ERKEN_DENEME' ? ` (${kalanSn} sn kaldı)` : '';
-        setSonSenkronMesaji({
+        const hataBildirim: EkranMesaji = {
           baslik: `Senkronizasyon Reddedildi (${sonuc.kod})`,
           detay: `${HATA_ACIKLAMALARI[sonuc.kod]}${ek}`,
           hataMi: true
-        });
+        };
+        setUstBildirim(hataBildirim);
       }
     } catch (e: any) {
-      setSonSenkronMesaji({
+      const baglantiHata: EkranMesaji = {
         baslik: 'Sunucu Bağlantı Hatası',
         detay: e?.message ?? 'Sunucuya ulaşılamadı.',
         hataMi: true
-      });
+      };
+      setUstBildirim(baglantiHata);
     } finally {
       setSenkronCalisiyor(false);
     }
   };
 
   const kameraAc = async () => {
-    if (!kameraIzni?.granted) {
-      const res = await izinIste();
-      if (!res.granted) {
-        Alert.alert('İzin Gerekli', 'QR kod okutmak için kamera izni vermelisiniz.');
-        return;
+    try {
+      if (!kameraIzni?.granted) {
+        const res = await izinIste();
+        if (!res?.granted) {
+          Alert.alert(
+            'Kamera İzni Gerekli',
+            'QR kod okutmak için telefon ayarlarından Expo Go / LabTrack kamera iznini açmalısınız.'
+          );
+          return;
+        }
       }
+      setKameraAcik(true);
+    } catch (e: any) {
+      Alert.alert('Kamera Hatası', e?.message ?? 'Kamera başlatılamadı.');
     }
-    setKameraAcik(true);
   };
 
   if (!hazir) return null;
 
-  // KURULUM EKRANI
-  if (!kuruluMu) {
+  if (!kuruluMu || !baslangic) {
     return (
-      <SafeAreaView style={styles.container}>
-        <ScrollView contentContainerStyle={styles.scrollPad}>
-          <Text style={styles.baslik}>Ekipman Takip Kurulumu</Text>
-          <Text style={styles.altYazi}>
-            İlk açılışta başlangıç verisini almak için sunucuya bağlanın ve bu tableti seçin.
-          </Text>
-
-          <TextInput
-            style={styles.input}
-            value={sunucuAdresi}
-            onChangeText={setSunucuAdresi}
-            placeholder="http://10.0.2.2:8080"
-            autoCapitalize="none"
-          />
-
-          <TouchableOpacity style={styles.anaButon} onPress={sunucudanVeriAl} disabled={yukleniyor}>
-            <Text style={styles.anaButonYazi}>
-              {yukleniyor ? 'Bağlanılıyor...' : 'Başlangıç Verisini Al'}
-            </Text>
-          </TouchableOpacity>
-
-          {kurulumHatasi && (
-            <View style={[styles.mesajKart, styles.hataKart]}>
-              <Text style={styles.hataYazi}>{kurulumHatasi}</Text>
-            </View>
-          )}
-
-          {baslangic && (
-            <View style={{ marginTop: 16, gap: 10 }}>
-              <Text style={styles.bolumBaslik}>Cihaz Seçin</Text>
-              {Object.values(baslangic.cihazlar).map((c) => (
-                <TouchableOpacity key={c.id} style={styles.kart} onPress={() => cihazSec(c.id)}>
-                  <Text style={styles.kartBaslik}>{c.id} (No: {c.no})</Text>
-                  <Text style={styles.altYazi}>{c.ad}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          )}
-        </ScrollView>
-      </SafeAreaView>
+      <>
+        <StatusBar barStyle="dark-content" backgroundColor={RENKLER.background} />
+        <KurulumEkrani
+          sunucuAdresi={sunucuAdresi}
+          onSunucuAdresiDegis={setSunucuAdresi}
+          onVeriAl={sunucudanVeriAl}
+          yukleniyor={yukleniyor}
+          hata={kurulumHatasi}
+          baslangic={baslangic}
+          onCihazSec={cihazSec}
+        />
+      </>
     );
   }
 
   const cihazTanim = motorRef.current?.tanim;
+  const pilEsigi = baslangic.ayarlar.pilEsigi;
 
   return (
-    <SafeAreaView style={styles.container}>
-      {/* DURUM SATIRI (Her ekranda gorunur) */}
-      <View style={styles.durumSatiri}>
-        <View style={styles.durumUst}>
-          <View>
-            <Text style={styles.durumBaslik}>{cihazTanim?.id} • {cihazTanim?.ad}</Text>
-            <Text style={styles.durumAlt}>Mantıksal Saat: {saat}</Text>
-          </View>
-          <TouchableOpacity
-            style={styles.senkronMiniButon}
-            onPress={() => senkronYap(false)}
-            disabled={senkronCalisiyor}
-          >
-            <Text style={styles.senkronMiniYazi}>
-              {senkronCalisiyor ? '...' : `Senkron (${bekleyenler.length})`}
-            </Text>
-          </TouchableOpacity>
-        </View>
-        <View style={styles.durumBilgiler}>
-          <Text style={styles.durumEtiket}>Ağ: {etkinAg}</Text>
-          <Text style={styles.durumEtiket}>Pil: %{etkinPil}</Text>
-          <Text style={styles.durumEtiket}>Bekleyen: {bekleyenler.length}</Text>
-        </View>
-      </View>
+    <SafeAreaView style={styles.kapsayici}>
+      <StatusBar barStyle="light-content" backgroundColor={RENKLER.primary} />
 
-      {/* GERI ALINAN ISLEMLER UYARISI */}
-      {geriAlinanlar.length > 0 && (
-        <View style={[styles.mesajKart, styles.hataKart, { margin: 12 }]}>
-          <Text style={styles.hataBaslik}>Geri Alınan İşlemler!</Text>
-          {geriAlinanlar.map((g) => (
-            <Text key={g.islem_id} style={styles.hataYazi}>
-              • {g.islem_id}: {g.hata_kodu} — {g.hata_kodu ? HATA_ACIKLAMALARI[g.hata_kodu] : ''}
-            </Text>
-          ))}
-          <TouchableOpacity onPress={() => setGeriAlinanlar([])} style={{ marginTop: 6 }}>
-            <Text style={{ color: '#991B1B', fontWeight: 'bold' }}>Kapat</Text>
-          </TouchableOpacity>
-        </View>
-      )}
+      <DurumHeader
+        etkinAg={etkinAg}
+        etkinPil={etkinPil}
+        pilEsigi={pilEsigi}
+        bekleyenSayisi={bekleyenler.length}
+        saat={saat}
+        onGeri={stackEkran !== null ? stackKapat : undefined}
+        baslik={stackEkran === 'gecmis' ? 'İşlem Geçmişi & Senkron' : undefined}
+      />
 
-      {/* ICERIK */}
-      <ScrollView contentContainerStyle={styles.scrollPad}>
-        {sekme === 'islem' && baslangic && (
-          <View style={{ gap: 12 }}>
-            <View style={styles.chipSatiri}>
-              {([
-                ['ODUNC', 'Ödünç Ver'],
-                ['IADE', 'İade Al'],
-                ['TUKET', 'Tüket'],
-                ['STOK_EKLE', 'Stok Ekle']
-              ] as [IslemTuru, string][]).map(([tur, etiket]) => (
-                <TouchableOpacity
-                  key={tur}
-                  style={[styles.chip, seciliTur === tur && styles.chipSecili]}
-                  onPress={() => setSeciliTur(tur)}
-                >
-                  <Text style={[styles.chipYazi, seciliTur === tur && styles.chipYaziSecili]}>{etiket}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+      <View style={styles.icerikKapsayici}>
+        <ScrollView contentContainerStyle={styles.icerik} showsVerticalScrollIndicator={false}>
+          {sekme === 'anasayfa' && (
+            <AnaSayfaEkrani
+              cihaz={cihazTanim}
+              baslangic={baslangic}
+              gorunum={gorunum}
+              bekleyenler={bekleyenler}
+              bilinenler={bilinenler}
+              onHizliIslem={islemSheetAc}
+              onTumGecmis={() => stackAc('gecmis')}
+            />
+          )}
 
-            {(seciliTur === 'ODUNC' || seciliTur === 'IADE') ? (
-              <View style={styles.kart}>
-                <View style={styles.satirArasi}>
-                  <Text style={styles.bolumBaslik}>Ekipman QR Kodu</Text>
-                  <TouchableOpacity style={styles.kucukButon} onPress={kameraAc}>
-                    <Text style={styles.kucukButonYazi}>Kamera ile Okut</Text>
-                  </TouchableOpacity>
-                </View>
-                <TextInput
-                  style={styles.input}
-                  value={qrMetni}
-                  onChangeText={setQrMetni}
-                  placeholder="QR Metni (örn: EKP-E1-18)"
-                  autoCapitalize="characters"
-                />
-                {seciliTur === 'ODUNC' && (
-                  <>
-                    <Text style={styles.bolumBaslik}>Kullanıcı Seçin</Text>
-                    <View style={styles.chipSatiri}>
-                      {Object.values(baslangic.kullanicilar).map((u) => (
-                        <TouchableOpacity
-                          key={u.id}
-                          style={[styles.chip, seciliKullanici === u.id && styles.chipSecili]}
-                          onPress={() => setSeciliKullanici(u.id)}
-                        >
-                          <Text style={[styles.chipYazi, seciliKullanici === u.id && styles.chipYaziSecili]}>
-                            {u.id} • {u.ad}
-                          </Text>
-                        </TouchableOpacity>
-                      ))}
-                    </View>
-                  </>
-                )}
-              </View>
-            ) : (
-              <View style={styles.kart}>
-                <Text style={styles.bolumBaslik}>Malzeme Seçin</Text>
-                <View style={styles.chipSatiri}>
-                  {Object.values(baslangic.malzemeler).map((m) => {
-                    const stok = gorunum?.stoklar[m.id] ?? m.stok;
-                    return (
-                      <TouchableOpacity
-                        key={m.id}
-                        style={[styles.chip, seciliMalzeme === m.id && styles.chipSecili]}
-                        onPress={() => setSeciliMalzeme(m.id)}
-                      >
-                        <Text style={[styles.chipYazi, seciliMalzeme === m.id && styles.chipYaziSecili]}>
-                          {m.id} • {m.ad} (Stok: {stok})
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-                <Text style={styles.bolumBaslik}>Adet</Text>
-                <View style={styles.adetSatiri}>
-                  <TouchableOpacity style={styles.adetBtn} onPress={() => setAdet(Math.max(1, adet - 1))}>
-                    <Text style={styles.adetBtnYazi}>-</Text>
-                  </TouchableOpacity>
-                  <Text style={styles.adetDeger}>{adet}</Text>
-                  <TouchableOpacity style={styles.adetBtn} onPress={() => setAdet(adet + 1)}>
-                    <Text style={styles.adetBtnYazi}>+</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            )}
+          {sekme === 'envanter' && (
+            <EnvanterEkrani baslangic={baslangic} gorunum={gorunum} />
+          )}
 
-            <TouchableOpacity style={styles.anaButon} onPress={islemKaydet}>
-              <Text style={styles.anaButonYazi}>İşlemi Kaydet</Text>
-            </TouchableOpacity>
+          {sekme === 'kullanicilar' && (
+            <KullanicilarEkrani baslangic={baslangic} gorunum={gorunum} />
+          )}
 
-            {sonIslemMesaji && (
-              <View style={[styles.mesajKart, sonIslemMesaji.hataMi ? styles.hataKart : styles.basariKart]}>
-                <Text style={sonIslemMesaji.hataMi ? styles.hataBaslik : styles.basariBaslik}>
-                  {sonIslemMesaji.baslik}
-                </Text>
-                <Text style={sonIslemMesaji.hataMi ? styles.hataYazi : styles.basariYazi}>
-                  {sonIslemMesaji.detay}
-                </Text>
-              </View>
-            )}
-          </View>
-        )}
-
-        {sekme === 'durum' && baslangic && (
-          <View style={{ gap: 12 }}>
-            <Text style={styles.bolumBaslik}>Ekipmanlar (Yerel Görünüm)</Text>
-            <View style={styles.kart}>
-              {Object.values(baslangic.ekipmanlar).map((e) => {
-                const sahip = gorunum?.ekipmanlar[e.id];
-                return (
-                  <View key={e.id} style={styles.satirArasi}>
-                    <Text>{e.id} • {e.ad}</Text>
-                    <Text style={{ fontWeight: 'bold', color: sahip ? '#B45309' : '#15803D' }}>
-                      {sahip ? `${baslangic.kullanicilar[sahip]?.ad ?? sahip} (${sahip})` : 'Boşta'}
-                    </Text>
-                  </View>
-                );
-              })}
-            </View>
-
-            <Text style={styles.bolumBaslik}>Malzeme Stokları (Yerel Görünüm)</Text>
-            <View style={styles.kart}>
-              {Object.values(baslangic.malzemeler).map((m) => {
-                const stok = gorunum?.stoklar[m.id] ?? m.stok;
-                return (
-                  <View key={m.id} style={styles.satirArasi}>
-                    <Text>{m.id} • {m.ad}</Text>
-                    <Text style={{ fontWeight: 'bold' }}>{stok} adet</Text>
-                  </View>
-                );
-              })}
-            </View>
-
-            <Text style={styles.bolumBaslik}>Bekleyen İşlemler ({bekleyenler.length})</Text>
-            {bekleyenler.map((i) => (
-              <View key={i.islem_id} style={[styles.kart, styles.satirArasi]}>
-                <Text style={{ fontWeight: 'bold' }}>{i.islem_id} ({i.tur})</Text>
-                <Text style={styles.rozetYerel}>YEREL</Text>
-              </View>
-            ))}
-
-            <Text style={styles.bolumBaslik}>Bilinen Sunucu Kaydı ({bilinenler.length})</Text>
-            {bilinenler.map((i) => (
-              <View key={i.islem_id} style={[styles.kart, styles.satirArasi]}>
-                <Text style={{ fontWeight: 'bold' }}>{i.islem_id} ({i.tur})</Text>
-                <Text style={i.durum === 'KABUL' ? styles.rozetKabul : styles.rozetRed}>
-                  {i.durum}{i.hata_kodu ? `: ${i.hata_kodu}` : ''}
-                </Text>
-              </View>
-            ))}
-          </View>
-        )}
-
-        {sekme === 'senkron' && (
-          <View style={{ gap: 12 }}>
-            <View style={styles.kart}>
-              <Text style={styles.bolumBaslik}>Senkronizasyon Bilgisi</Text>
-              <Text>Sunucu: {sunucuAdresi}</Text>
-              <Text>Bekleyen İşlem: {bekleyenler.length}</Text>
-              <Text>Ardışık Hata Sayısı: {motorRef.current?.hataSayisi ?? 0}</Text>
-              <TouchableOpacity style={[styles.anaButon, { marginTop: 10 }]} onPress={() => senkronYap(false)}>
-                <Text style={styles.anaButonYazi}>Şimdi Senkronize Et</Text>
-              </TouchableOpacity>
-            </View>
-            {sonSenkronMesaji && (
-              <View style={[styles.mesajKart, sonSenkronMesaji.hataMi ? styles.hataKart : styles.basariKart]}>
-                <Text style={sonSenkronMesaji.hataMi ? styles.hataBaslik : styles.basariBaslik}>
-                  {sonSenkronMesaji.baslik}
-                </Text>
-                <Text style={sonSenkronMesaji.hataMi ? styles.hataYazi : styles.basariYazi}>
-                  {sonSenkronMesaji.detay}
-                </Text>
-              </View>
-            )}
-          </View>
-        )}
-
-        {sekme === 'deneme' && (
-          <View style={{ gap: 12 }}>
-            <View style={styles.kart}>
-              <Text style={styles.bolumBaslik}>Ağ Türü (Sistem: {sistemAgi})</Text>
-              <View style={styles.chipSatiri}>
-                <TouchableOpacity
-                  style={[styles.chip, denemeAgi === null && styles.chipSecili]}
-                  onPress={() => setDenemeAgi(null)}
-                >
-                  <Text style={[styles.chipYazi, denemeAgi === null && styles.chipYaziSecili]}>Sistem</Text>
-                </TouchableOpacity>
-                {(['WIFI', 'MOBIL', 'YOK'] as AgTuru[]).map((ag) => (
-                  <TouchableOpacity
-                    key={ag}
-                    style={[styles.chip, denemeAgi === ag && styles.chipSecili]}
-                    onPress={() => setDenemeAgi(ag)}
-                  >
-                    <Text style={[styles.chipYazi, denemeAgi === ag && styles.chipYaziSecili]}>{ag}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
-
-            <View style={styles.kart}>
-              <Text style={styles.bolumBaslik}>
-                Pil Düzeyi ({denemePili !== null ? `Elle: %${denemePili}` : `Sistem: %${sistemPili}`})
-              </Text>
-              <View style={styles.chipSatiri}>
-                <TouchableOpacity
-                  style={[styles.chip, denemePili === null && styles.chipSecili]}
-                  onPress={() => setDenemePili(null)}
-                >
-                  <Text style={[styles.chipYazi, denemePili === null && styles.chipYaziSecili]}>Sistem</Text>
-                </TouchableOpacity>
-                {[10, 15, 50, 100].map((p) => (
-                  <TouchableOpacity
-                    key={p}
-                    style={[styles.chip, denemePili === p && styles.chipSecili]}
-                    onPress={() => setDenemePili(p)}
-                  >
-                    <Text style={[styles.chipYazi, denemePili === p && styles.chipYaziSecili]}>%{p}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
-
-            <View style={styles.kart}>
-              <View style={styles.satirArasi}>
-                <Text style={styles.bolumBaslik}>Yanıt Kaybı Simülasyonu</Text>
-                <Switch value={yanitKaybi} onValueChange={setYanitKaybi} />
-              </View>
-              <View style={styles.satirArasi}>
-                <Text style={styles.bolumBaslik}>Yazım Sırasında Kapanma</Text>
-                <Switch value={yazimdaKapanma} onValueChange={setYazimdaKapanma} />
-              </View>
-            </View>
-
-            <TouchableOpacity
-              style={[styles.anaButon, { backgroundColor: '#B91C1C' }]}
-              onPress={() => {
+          {sekme === 'ayarlar' && (
+            <AyarlarEkrani
+              cihaz={cihazTanim}
+              sunucuAdresi={sunucuAdresi}
+              sistemAgi={sistemAgi}
+              denemeAgi={denemeAgi}
+              onDenemeAgiDegis={setDenemeAgi}
+              sistemPili={sistemPili}
+              denemePili={denemePili}
+              pilEsigi={pilEsigi}
+              onDenemePiliDegis={setDenemePili}
+              yanitKaybi={yanitKaybi}
+              onYanitKaybiDegis={setYanitKaybi}
+              yazimdaKapanma={yazimdaKapanma}
+              onYazimdaKapanmaDegis={setYazimdaKapanma}
+              onKurulumSifirla={() => {
                 kurulumSifirla();
                 motorRef.current = null;
+                setStackEkran(null);
                 setKuruluMu(false);
               }}
-            >
-              <Text style={styles.anaButonYazi}>Cihaz Seçimini ve Yerel Veriyi Sıfırla</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </ScrollView>
+            />
+          )}
+        </ScrollView>
 
-      {/* ALT GEZINTI CUBUGU */}
-      <View style={styles.altBar}>
-        {([
-          ['islem', 'İşlem'],
-          ['durum', 'Durum'],
-          ['senkron', 'Senkron'],
-          ['deneme', 'Deneme']
-        ] as [Sekme, string][]).map(([s, etiket]) => (
-          <TouchableOpacity key={s} style={styles.altBarOge} onPress={() => setSekme(s)}>
-            <Text style={[styles.altBarYazi, sekme === s && styles.altBarSecili]}>{etiket}</Text>
-          </TouchableOpacity>
-        ))}
+        {stackEkran === 'gecmis' && (
+          <Animated.View
+            style={[
+              styles.stackKatman,
+              { transform: [{ translateX: stackSlideX }] }
+            ]}
+          >
+            <ScrollView contentContainerStyle={styles.icerik} showsVerticalScrollIndicator={false}>
+              <SenkronEkrani
+                sunucuAdresi={sunucuAdresi}
+                baslangic={baslangic}
+                etkinAg={etkinAg}
+                etkinPil={etkinPil}
+                pilEsigi={pilEsigi}
+                hataSayisi={motorRef.current?.hataSayisi ?? 0}
+                bekleyenler={bekleyenler}
+                bilinenler={bilinenler}
+                senkronCalisiyor={senkronCalisiyor}
+                sonIstatistik={sonIstatistik}
+                geriAlinanlar={geriAlinanlar}
+                onGeriAlinanlariKapat={() => setGeriAlinanlar([])}
+                onSenkronBas={() => senkronYap(false)}
+              />
+            </ScrollView>
+          </Animated.View>
+        )}
+
+        {/* Alttan Acilan Yarim Ekran Islem Sheet'i */}
+        {islemSheetAcik && (
+          <Animated.View style={[styles.sheetArka, { opacity: sheetFade }]}>
+            <Pressable style={StyleSheet.absoluteFillObject} onPress={islemSheetKapat} />
+            <KeyboardAvoidingView
+              behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+              style={{ width: '100%' }}
+            >
+              <Animated.View
+                style={[
+                  styles.sheetPanel,
+                  {
+                    height: ekranYuksekligi * 0.63,
+                    transform: [{ translateY: sheetSlideY }]
+                  }
+                ]}
+              >
+                <View {...sheetPanResponder.panHandlers} style={styles.sheetSurukleAlani}>
+                  <View style={styles.sheetTutamac} />
+                  <Text style={styles.sheetBaslik}>Yeni İşlem</Text>
+                </View>
+
+                <ScrollView
+                  showsVerticalScrollIndicator={false}
+                  nestedScrollEnabled
+                  contentContainerStyle={{ paddingBottom: 16 }}
+                >
+                  <IslemEkrani
+                    baslangic={baslangic}
+                    gorunum={gorunum}
+                    seciliTur={seciliTur}
+                    onTurDegis={setSeciliTur}
+                    qrMetni={qrMetni}
+                    onQrDegis={setQrMetni}
+                    onKameraAc={kameraAc}
+                    seciliKullanici={seciliKullanici}
+                    onKullaniciDegis={setSeciliKullanici}
+                    seciliMalzeme={seciliMalzeme}
+                    onMalzemeDegis={setSeciliMalzeme}
+                    adet={adet}
+                    onAdetDegis={setAdet}
+                    onKaydet={islemKaydet}
+                  />
+                </ScrollView>
+              </Animated.View>
+            </KeyboardAvoidingView>
+          </Animated.View>
+        )}
       </View>
 
-      {/* QR KAMERA MODALI */}
-      <Modal visible={kameraAcik} animationType="slide">
-        <SafeAreaView style={{ flex: 1, backgroundColor: '#000' }}>
-          <CameraView
-            style={{ flex: 1 }}
-            barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-            onBarcodeScanned={({ data }) => {
-              setQrMetni(data);
-              setKameraAcik(false);
-            }}
-          />
-          <TouchableOpacity style={[styles.anaButon, { margin: 16 }]} onPress={() => setKameraAcik(false)}>
-            <Text style={styles.anaButonYazi}>Kapat</Text>
+      {/* ALT NAVIGASYON (Ortada Yukseltilmis Senkron Butonu) */}
+      <View style={styles.altBar}>
+        {(
+          [
+            ['anasayfa', 'Ana Sayfa', Home],
+            ['envanter', 'Envanter', Boxes]
+          ] as const
+        ).map(([kod, etiket, Ikon]) => {
+          const aktif = stackEkran === null && !islemSheetAcik && sekme === kod;
+          const renk = aktif ? RENKLER.secondary : RENKLER.secondaryText;
+          return (
+            <TouchableOpacity
+              key={kod}
+              style={styles.altBarOge}
+              onPress={() => {
+                setIslemSheetAcik(false);
+                setStackEkran(null);
+                setSekme(kod);
+              }}
+              activeOpacity={0.75}
+            >
+              <Ikon size={20} color={renk} strokeWidth={aktif ? 2.4 : 1.9} />
+              <Text style={[styles.altBarYazi, { color: renk }, aktif && styles.altBarAktifYazi]} numberOfLines={1}>
+                {etiket}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+
+        <View style={styles.ortaButonSarici}>
+          <TouchableOpacity
+            style={[styles.ortaSenkronBtn, senkronCalisiyor && { opacity: 0.8 }]}
+            onPress={() => senkronYap(false)}
+            disabled={senkronCalisiyor}
+            activeOpacity={0.85}
+          >
+            {senkronCalisiyor ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            ) : (
+              <RefreshCw size={22} color="#FFFFFF" strokeWidth={2.4} />
+            )}
+            {bekleyenler.length > 0 && (
+              <View style={styles.ortaRozet}>
+                <Text style={styles.ortaRozetYazi}>{bekleyenler.length}</Text>
+              </View>
+            )}
           </TouchableOpacity>
-        </SafeAreaView>
-      </Modal>
+        </View>
+
+        {(
+          [
+            ['kullanicilar', 'Kullanıcılar', Users],
+            ['ayarlar', 'Ayarlar', Settings]
+          ] as const
+        ).map(([kod, etiket, Ikon]) => {
+          const aktif = stackEkran === null && !islemSheetAcik && sekme === kod;
+          const renk = aktif ? RENKLER.secondary : RENKLER.secondaryText;
+          return (
+            <TouchableOpacity
+              key={kod}
+              style={styles.altBarOge}
+              onPress={() => {
+                setIslemSheetAcik(false);
+                setStackEkran(null);
+                setSekme(kod);
+              }}
+              activeOpacity={0.75}
+            >
+              <Ikon size={20} color={renk} strokeWidth={aktif ? 2.4 : 1.9} />
+              <Text style={[styles.altBarYazi, { color: renk }, aktif && styles.altBarAktifYazi]} numberOfLines={1}>
+                {etiket}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+
+      <QrTaramaModali
+        gorunur={kameraAcik}
+        onOkundu={(data) => {
+          setQrMetni(data);
+          setKameraAcik(false);
+        }}
+        onKapat={() => setKameraAcik(false)}
+      />
+
+      <UstBildirim
+        mesaj={ustBildirim}
+        onKapat={() => setUstBildirim(null)}
+      />
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
-  scrollPad: { padding: 16, gap: 12 },
-  baslik: { fontSize: 22, fontWeight: 'bold', color: '#0F172A' },
-  altYazi: { fontSize: 13, color: '#475569' },
-  bolumBaslik: { fontSize: 15, fontWeight: 'bold', color: '#0F172A' },
-  input: { backgroundColor: '#FFF', borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 8, padding: 10 },
-  anaButon: { backgroundColor: '#0F766E', padding: 14, borderRadius: 10, alignItems: 'center' },
-  anaButonYazi: { color: '#FFF', fontWeight: 'bold', fontSize: 15 },
-  kucukButon: { backgroundColor: '#0F766E', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6 },
-  kucukButonYazi: { color: '#FFF', fontSize: 12, fontWeight: 'bold' },
-  kart: { backgroundColor: '#FFF', padding: 12, borderRadius: 10, borderWidth: 1, borderColor: '#E2E8F0', gap: 8 },
-  kartBaslik: { fontSize: 15, fontWeight: 'bold', color: '#0F172A' },
-  durumSatiri: { backgroundColor: '#1E293B', padding: 12, gap: 6 },
-  durumUst: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  durumBaslik: { color: '#FFF', fontWeight: 'bold', fontSize: 15 },
-  durumAlt: { color: '#94A3B8', fontSize: 12 },
-  durumBilgiler: { flexDirection: 'row', gap: 14 },
-  durumEtiket: { color: '#E2E8F0', fontSize: 12, fontWeight: '600' },
-  senkronMiniButon: { borderWidth: 1, borderColor: '#94A3B8', borderRadius: 6, paddingHorizontal: 10, paddingVertical: 6 },
-  senkronMiniYazi: { color: '#FFF', fontSize: 12, fontWeight: 'bold' },
-  chipSatiri: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, backgroundColor: '#E2E8F0' },
-  chipSecili: { backgroundColor: '#0F766E' },
-  chipYazi: { color: '#0F172A', fontSize: 13 },
-  chipYaziSecili: { color: '#FFF', fontWeight: 'bold' },
-  satirArasi: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  adetSatiri: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  adetBtn: { backgroundColor: '#E2E8F0', width: 38, height: 38, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  adetBtnYazi: { fontSize: 18, fontWeight: 'bold' },
-  adetDeger: { fontSize: 18, fontWeight: 'bold' },
-  mesajKart: { padding: 12, borderRadius: 8 },
-  hataKart: { backgroundColor: '#FEE2E2' },
-  basariKart: { backgroundColor: '#DCFCE7' },
-  hataBaslik: { color: '#991B1B', fontWeight: 'bold' },
-  hataYazi: { color: '#991B1B', fontSize: 12 },
-  basariBaslik: { color: '#166534', fontWeight: 'bold' },
-  basariYazi: { color: '#166534', fontSize: 12 },
-  rozetYerel: { backgroundColor: '#FEF3C7', color: '#92400E', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4, fontSize: 11, fontWeight: 'bold' },
-  rozetKabul: { backgroundColor: '#DCFCE7', color: '#166534', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4, fontSize: 11, fontWeight: 'bold' },
-  rozetRed: { backgroundColor: '#FEE2E2', color: '#991B1B', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4, fontSize: 11, fontWeight: 'bold' },
-  altBar: { flexDirection: 'row', backgroundColor: '#FFF', borderTopWidth: 1, borderColor: '#E2E8F0' },
-  altBarOge: { flex: 1, paddingVertical: 12, alignItems: 'center' },
-  altBarYazi: { color: '#64748B', fontWeight: '600' },
-  altBarSecili: { color: '#0F766E', fontWeight: 'bold' }
+  kapsayici: {
+    flex: 1,
+    backgroundColor: RENKLER.background
+  },
+  icerikKapsayici: {
+    flex: 1,
+    position: 'relative'
+  },
+  stackKatman: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: RENKLER.background,
+    zIndex: 10
+  },
+  sheetArka: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(30, 36, 25, 0.45)',
+    justifyContent: 'flex-end',
+    zIndex: 20
+  },
+  sheetPanel: {
+    backgroundColor: RENKLER.background,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    paddingHorizontal: 16,
+    paddingTop: 10
+  },
+  sheetSurukleAlani: {
+    alignItems: 'center',
+    paddingTop: 2,
+    paddingBottom: 12,
+    gap: 8
+  },
+  sheetTutamac: {
+    width: 42,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: RENKLER.border
+  },
+  sheetBaslik: {
+    fontSize: 17,
+    fontWeight: '800',
+    color: RENKLER.text
+  },
+  icerik: {
+    padding: 16,
+    paddingBottom: 28
+  },
+  altBar: {
+    flexDirection: 'row',
+    backgroundColor: RENKLER.surface,
+    borderTopWidth: 1,
+    borderTopColor: RENKLER.border,
+    paddingVertical: 8,
+    paddingHorizontal: 4
+  },
+  altBarOge: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 3,
+    paddingVertical: 4
+  },
+  altBarYazi: {
+    fontSize: 11,
+    fontWeight: '600'
+  },
+  altBarAktifYazi: {
+    fontWeight: '800'
+  },
+  ortaButonSarici: {
+    width: 68,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: -22
+  },
+  ortaSenkronBtn: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    backgroundColor: RENKLER.secondary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 3,
+    borderColor: RENKLER.surface,
+    elevation: 4
+  },
+  ortaRozet: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: RENKLER.warning,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4
+  },
+  ortaRozetYazi: {
+    color: RENKLER.primary,
+    fontSize: 11,
+    fontWeight: '800'
+  }
 });
