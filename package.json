@@ -6,7 +6,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/EmreOuzouns/Cevrimdisi-Calisan-Ekipman-Uygulamasi.git"
+    "url": "https://github.com/EmreOuzouns/CevrimdisiCalisanEkipmanUygulamasi.git"
   },
   "workspaces": [
     "core",
