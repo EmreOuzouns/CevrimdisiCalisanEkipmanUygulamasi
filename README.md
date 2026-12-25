@@ -73,12 +73,13 @@ Android emülatörü bilgisayardaki sunucuya `http://10.0.2.2:8080` üzerinden b
 
 ## Nasıl çalışıyor?
 
-- **Mantıksal saat ve toplam sıra:** Gerçek cihaz saatleri güvenilir olmadığı için her cihaz kendi Lamport sayacını tutar. İşlemler önce saate, eşitlikte cihaz numarasına göre sıralanır.
-- **Yeniden oynatma:** Güncel durum, başlangıç verisinden itibaren tüm işlemlerin bu sırada uygulanmasıyla bulunur. Geç gelen daha küçük saatli bir işlem sıranın ortasına girdiğinde önceki bir kayıt `RED` durumuna düşebilir (geri alınan işlem).
-- **Ağ, pil ve yanıt kaybı:** Wi-Fi bağlıyken bekleyen işlemlerin tamamı, mobil veride tek seferde `mobil_paket` kadar işlem gönderilir. Pil `pil_esigi` altındaysa eşitleme ertelenir ama hata sayılmaz. Ağ hatalarında ve yanıt kaybında bekleme süresi üst sınıra kadar iki katına çıkar. Aynı işlem kimliği sunucuya tekrar gelirse ikinci kez uygulanmaz.
-- **QR doğrulama:** Ekipman kodları `EKP-<id>-<kontrol>` biçimindedir. Kontrol hanesi kimlikteki karakterlerin ASCII toplamının 100'e bölümünden kalandır.
-- **Kalıcılık:** Mobilde bekleyen işlemler, bilinen kayıt, saat ve sayaç tek bir SQLite transaction'ı içinde `ekipman_takip.db` veritabanına yazılır. Hata sayısı ve sonraki deneme zamanı bellekte tutulduğu için uygulama yeniden açıldığında sıfırlanır.
-- **Ayarlar:** Pil eşiği, paket sınırı, bekleme süreleri ve kullanıcı rolleri kod içinde sabit tutulmaz; `baslangic.json` dosyasından okunur.
+Her cihaz kendi Lamport mantıksal sayacını tutar. İşlemler önce bu saate, eşitlikte cihaz numarasına göre sıralanır. Güncel durum, başlangıç verisinden itibaren tüm işlemlerin bu sırada oynatılmasıyla bulunur; daha küçük saatli bir işlem sonradan sıranın ortasına girdiğinde önceden kabul edilmiş bir kayıt `RED` durumuna düşebilir.
+
+Wi-Fi bağlıyken bekleyen işlemlerin tamamı, mobil veride tek seferde `mobil_paket` kadar işlem gönderilir. Pil `pil_esigi` altındaysa eşitleme ertelenir ama ağ hatası sayılmaz. Ağ hatasında ve yanıt kaybında bekleme süresi üst sınıra kadar iki katına çıkar. Sunucu daha önce gördüğü işlem kimliğini ikinci kez uygulamaz.
+
+Ekipman kodları `EKP-<id>-<kontrol>` biçimindedir. Kontrol hanesi, kimlikteki karakterlerin ASCII toplamının 100'e bölümünden kalandır.
+
+Mobilde bekleyen işlemler, bilinen kayıt, saat ve sayaç tek bir SQLite transaction'ı içinde `ekipman_takip.db` veritabanına yazılır. Hata sayısı ve sonraki deneme zamanı bellekte tutulduğu için uygulama yeniden açıldığında sıfırlanır. Pil eşiği, paket sınırı, bekleme süreleri ve kullanıcı rolleri `baslangic.json` dosyasından okunur.
 
 ## Test senaryoları
 
