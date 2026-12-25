@@ -81,9 +81,7 @@ export function AyarlarEkrani({
 
   return (
     <View style={{ gap: 16 }}>
-      {/* Ag ve Pil Kontrolleri */}
       <View style={[ortakStiller.kart, { gap: 18 }]}>
-        {/* Ag Secimi */}
         <View style={{ gap: 10 }}>
           <View style={styles.satirBaslik}>
             <View style={styles.ikonBalon}>
@@ -116,7 +114,6 @@ export function AyarlarEkrani({
 
         <View style={styles.ayirici} />
 
-        {/* Surgulu Pil Secimi */}
         <View style={{ gap: 10 }}>
           <View style={styles.satirArasi}>
             <View style={styles.satirBaslik}>
@@ -144,7 +141,6 @@ export function AyarlarEkrani({
             </TouchableOpacity>
           </View>
 
-          {/* Surgu Alani */}
           <View
             style={styles.sliderAlani}
             onLayout={(e) => {
@@ -164,7 +160,6 @@ export function AyarlarEkrani({
                   { width: `${etkinPil}%`, backgroundColor: dolulukRenk }
                 ]}
               />
-              {/* Pil Esigi Isaretcisi */}
               <View style={[styles.esikCizgisi, { left: `${pilEsigi}%` }]} />
             </View>
 
@@ -185,7 +180,6 @@ export function AyarlarEkrani({
         </View>
       </View>
 
-      {/* Simulasyon Anahtarlari */}
       <View style={[ortakStiller.kart, { gap: 14 }]}>
         <View style={styles.satirBaslik}>
           <View style={[styles.ikonBalon, { backgroundColor: RENKLER.warningSoft }]}>
@@ -225,7 +219,6 @@ export function AyarlarEkrani({
         </View>
       </View>
 
-      {/* Terminal Bilgisi ve Sifirlama */}
       <View style={[ortakStiller.kart, { gap: 12 }]}>
         <View style={styles.satirBaslik}>
           <View style={styles.ikonBalon}>

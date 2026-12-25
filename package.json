@@ -1,7 +1,13 @@
 {
-  "name": "yazlab1-ekipman-takip",
+  "name": "cevrimdisi-ekipman-takip",
   "version": "1.0.0",
+  "description": "Laboratuvar ekipmanları ve sarf malzemeleri için çevrimdışı çalışan yerel kayıt ve senkronizasyon uygulaması",
   "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/EmreOuzouns/Cevrimdisi-Calisan-Ekipman-Uygulamasi.git"
+  },
   "workspaces": [
     "core",
     "cli",

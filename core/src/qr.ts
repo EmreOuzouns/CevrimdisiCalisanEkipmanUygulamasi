@@ -1,9 +1,6 @@
 const EKIPMAN_DESENI = /^[A-Za-z0-9]+$/;
 const QR_DESENI = /^EKP-([A-Za-z0-9]+)-(\d{2})$/;
 
-/**
- * K9: Ekipman numarasindaki karakterlerin ASCII kodlari toplaminin 100'e bolumunden kalani hesaplar.
- */
 export function kontrolHanesiHesapla(ekipmanId: string): number {
   let toplam = 0;
   for (let i = 0; i < ekipmanId.length; i++) {
@@ -20,9 +17,6 @@ export function qrUret(ekipmanId: string): string {
   return `EKP-${ekipmanId}-${kontrol}`;
 }
 
-/**
- * K9: QR metnini cozer. Bicim yanlissa veya kontrol hanesi tutmuyorsa null doner.
- */
 export function qrCoz(qrMetni: string): string | null {
   const eslesme = QR_DESENI.exec(qrMetni.trim());
   if (!eslesme) return null;

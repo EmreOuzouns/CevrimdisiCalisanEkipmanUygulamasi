@@ -40,9 +40,9 @@ import {
   kurulumOku,
   kurulumSifirla,
   veritabaniniHazirla
-} from './db/yerelVeriTabani';
+} from './db/yerelVeritabani';
 import { baslangicGetir, sunucuyaSenkronGonder } from './api/sunucuIstemcisi';
-import { DurumHeader } from './components/DurumHeader';
+import { DurumCubugu } from './components/DurumCubugu';
 import { KurulumEkrani } from './components/KurulumEkrani';
 import { QrTaramaModali } from './components/QrTaramaModali';
 import { UstBildirim } from './components/UstBildirim';
@@ -117,7 +117,7 @@ export default function App() {
     setGorunum(m.yerelGorunum().gorunum);
   };
 
-  // Ilk acilis: SQLite hazirla ve kayitli kurulum varsa yukle
+  // İlk açılışta SQLite tablolarını hazırlar ve varsa kayıtlı cihazı yükler
   useEffect(() => {
     veritabaniniHazirla();
     const kayitli = kurulumOku();
@@ -140,7 +140,7 @@ export default function App() {
     setHazir(true);
   }, []);
 
-  // Sistem ag, pil ve yasam dongusu dinleyicileri (yalnizca acilista bir kez baglanir)
+  // Ağ, pil ve yaşam döngüsü dinleyicileri yalnızca açılışta bir kez bağlanır
   useEffect(() => {
     const appStateSub = AppState.addEventListener('change', (nextState) => {
       if (nextState === 'active' && motorRef.current && !motorRef.current.acik) {
@@ -267,7 +267,7 @@ export default function App() {
     })
   ).current;
 
-  // Fiziksel geri tusu ile acik sheet veya stack ekrani kapatma
+  // Fiziksel geri tuşuyla açık alt paneli veya detay ekranını kapatır
   useEffect(() => {
     const backSub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (kameraAcik) return false;
@@ -284,7 +284,7 @@ export default function App() {
     return () => backSub.remove();
   }, [stackEkran, islemSheetAcik, kameraAcik]);
 
-  // Ag veya pil degistiginde motoru guncelle, baglanti geri geldiyse otomatik senkron dene
+  // Bağlantı yoktan normale dönerse otomatik senkron dener
   useEffect(() => {
     const m = motorRef.current;
     if (m) {
@@ -490,7 +490,7 @@ export default function App() {
     <SafeAreaView style={styles.kapsayici}>
       <StatusBar barStyle="light-content" backgroundColor={RENKLER.primary} />
 
-      <DurumHeader
+      <DurumCubugu
         etkinAg={etkinAg}
         etkinPil={etkinPil}
         pilEsigi={pilEsigi}
@@ -574,7 +574,6 @@ export default function App() {
           </Animated.View>
         )}
 
-        {/* Alttan Acilan Yarim Ekran Islem Sheet'i */}
         {islemSheetAcik && (
           <Animated.View style={[styles.sheetArka, { opacity: sheetFade }]}>
             <Pressable style={StyleSheet.absoluteFillObject} onPress={islemSheetKapat} />
@@ -624,7 +623,6 @@ export default function App() {
         )}
       </View>
 
-      {/* ALT NAVIGASYON (Ortada Yukseltilmis Senkron Butonu) */}
       <View style={styles.altBar}>
         {(
           [

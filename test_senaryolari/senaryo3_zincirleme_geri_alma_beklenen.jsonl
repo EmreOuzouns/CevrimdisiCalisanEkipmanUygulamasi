@@ -1,0 +1,15 @@
+{"no":1,"komut":"cihaz_durumu","durum":"TAMAM"}
+{"no":2,"komut":"islem","durum":"TAMAM","islem_id":"T1-1","saat":1}
+{"no":3,"komut":"islem","durum":"TAMAM","islem_id":"T2-1","saat":1}
+{"no":4,"komut":"islem","durum":"TAMAM","islem_id":"T2-2","saat":2}
+{"no":5,"komut":"islem","durum":"TAMAM","islem_id":"T2-3","saat":3}
+{"no":6,"komut":"senkron","durum":"TAMAM","gonderilen":3,"tekrar":0,"alinan":0,"saat":3,"kalan":0,"sonuclar":[{"islem_id":"T2-1","durum":"KABUL"},{"islem_id":"T2-2","durum":"KABUL"},{"islem_id":"T2-3","durum":"KABUL"}],"degisenler":[]}
+{"no":7,"komut":"senkron","durum":"TAMAM","gonderilen":0,"tekrar":0,"alinan":3,"saat":3,"kalan":0,"sonuclar":[],"degisenler":[]}
+{"no":8,"komut":"islem","durum":"RED","kod":"LIMIT_ASIMI"}
+{"no":9,"komut":"islem","durum":"TAMAM","islem_id":"T3-1","saat":4}
+{"no":10,"komut":"islem","durum":"TAMAM","islem_id":"T3-2","saat":5}
+{"no":11,"komut":"senkron","durum":"TAMAM","gonderilen":2,"tekrar":0,"alinan":0,"saat":5,"kalan":0,"sonuclar":[{"islem_id":"T3-1","durum":"KABUL"},{"islem_id":"T3-2","durum":"KABUL"}],"degisenler":[]}
+{"no":12,"komut":"cihaz_durumu","durum":"TAMAM"}
+{"no":13,"komut":"senkron","durum":"TAMAM","gonderilen":1,"tekrar":0,"alinan":5,"saat":5,"kalan":0,"sonuclar":[{"islem_id":"T1-1","durum":"KABUL"}],"degisenler":[{"islem_id":"T2-1","durum":"RED","kod":"LIMIT_ASIMI"},{"islem_id":"T2-2","durum":"RED","kod":"ODUNCTE_DEGIL"},{"islem_id":"T2-3","durum":"RED","kod":"LIMIT_ASIMI"},{"islem_id":"T3-1","durum":"RED","kod":"ODUNCTE_DEGIL"},{"islem_id":"T3-2","durum":"RED","kod":"LIMIT_ASIMI"}]}
+{"no":14,"komut":"sorgu","durum":"TAMAM","acik":true,"saat":5,"ekipmanlar":{"E1":"u1","E2":null,"E3":null},"stok":{"M1":4},"bekleyen":[],"sonraki_deneme":0}
+{"no":15,"komut":"sorgu","durum":"TAMAM","ekipmanlar":{"E1":"u1","E2":null,"E3":null},"stok":{"M1":4},"islemler":[{"islem_id":"T1-1","saat":1,"durum":"KABUL"},{"islem_id":"T2-1","saat":1,"durum":"RED","kod":"LIMIT_ASIMI"},{"islem_id":"T2-2","saat":2,"durum":"RED","kod":"ODUNCTE_DEGIL"},{"islem_id":"T2-3","saat":3,"durum":"RED","kod":"LIMIT_ASIMI"},{"islem_id":"T3-1","saat":4,"durum":"RED","kod":"ODUNCTE_DEGIL"},{"islem_id":"T3-2","saat":5,"durum":"RED","kod":"LIMIT_ASIMI"}]}

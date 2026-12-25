@@ -5,9 +5,7 @@ export interface OynatmaSonucu {
   islemler: Islem[];
 }
 
-/**
- * K3 Toplam Sira: Once saati kucuk olan, saat esitse cihaz numarasi kucuk olan.
- */
+// Önce mantıksal saat, eşitlikte cihaz numarası küçük olan önce gelir.
 export function toplamSirayaDiz(islemler: Islem[]): Islem[] {
   return [...islemler].sort((a, b) => {
     if (a.saat !== b.saat) return a.saat - b.saat;
@@ -15,9 +13,6 @@ export function toplamSirayaDiz(islemler: Islem[]): Islem[] {
   });
 }
 
-/**
- * K3, K4, K5: Verilen islem listesini baslangic durumundan baslayarak sirayla uygular.
- */
 export function yenidenOynat(baslangic: BaslangicVerisi, islemler: Islem[]): OynatmaSonucu {
   const ekipmanlar: Record<string, string | null> = {};
   for (const id of Object.keys(baslangic.ekipmanlar)) {

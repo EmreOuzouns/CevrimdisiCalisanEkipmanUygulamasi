@@ -1,21 +1,29 @@
-# Node.js & TypeScript
+# Node.js ve TypeScript
 node_modules/
 */node_modules/
 dist/
 */dist/
 *.tsbuildinfo
 
-# Expo & React Native
+# Expo ve React Native
 .expo/
 */.expo/
 web-build/
 
-# IDE & OS
+# Yerel veritabanı ve loglar
+*.db
+*.db-wal
+*.db-shm
+*.log
+
+# IDE ve işletim sistemi
 .idea/
 .vscode/
 .DS_Store
 Thumbs.db
 
-# Outputs & Report (yerelde kalir, GitHub'a gonderilmez)
+# Çıktılar ve yerel dokümanlar
 sonuclar.jsonl
 rapor/
+*.docx
+proje3_demo*/

@@ -1,0 +1,24 @@
+{
+  "ayarlar": { "pil_esigi": 20, "mobil_paket": 2, "ilk_bekleme_sn": 5, "en_fazla_bekleme_sn": 40 },
+  "roller": {
+    "OGRENCI": { "en_fazla_ekipman": 1 },
+    "ARASTIRMACI": { "en_fazla_ekipman": 2 }
+  },
+  "kullanicilar": [
+    { "id": "u1", "ad": "Ahmet Kaya", "rol": "OGRENCI" },
+    { "id": "u2", "ad": "Elif Demir", "rol": "ARASTIRMACI" }
+  ],
+  "ekipmanlar": [
+    { "id": "E1", "ad": "Osiloskop" },
+    { "id": "E2", "ad": "Sinyal Jeneratörü" },
+    { "id": "E3", "ad": "Lojik Analizör" }
+  ],
+  "malzemeler": [
+    { "id": "M1", "ad": "Bakır Plaket", "stok": 4 }
+  ],
+  "cihazlar": [
+    { "id": "T1", "no": 1, "ad": "Bodrum Lab Tableti" },
+    { "id": "T2", "no": 2, "ad": "Elektronik Lab Tableti" },
+    { "id": "T3", "no": 3, "ad": "Proje Lab Tableti" }
+  ]
+}

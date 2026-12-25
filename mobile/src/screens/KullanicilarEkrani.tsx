@@ -29,7 +29,7 @@ export function KullanicilarEkrani({ baslangic, gorunum }: KullanicilarEkraniPro
   const [filtre, setFiltre] = useState<string>('TUMU');
   const [acikIdler, setAcikIdler] = useState<Record<string, boolean>>({});
 
-  // Her kullanicinin uzerindeki ekipmanlari hesapla
+  // Her kullanıcının üzerindeki ekipmanları hesapla
   const kullaniciEkipmanlari = useMemo(() => {
     const harita: Record<string, Ekipman[]> = {};
     for (const uId of Object.keys(baslangic.kullanicilar)) {
@@ -70,7 +70,6 @@ export function KullanicilarEkrani({ baslangic, gorunum }: KullanicilarEkraniPro
     <View style={{ gap: 14 }}>
       <Text style={styles.sayfaBaslik}>Kullanıcılar</Text>
 
-      {/* Genisleyen Arama Cubugu + Yatay Filtre Haplari */}
       <View style={styles.ustKontrolSatiri}>
         {aramaAcik ? (
           <View style={[styles.genisAramaKutu, GOLGE]}>

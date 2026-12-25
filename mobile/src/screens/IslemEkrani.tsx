@@ -64,7 +64,7 @@ export function IslemEkrani({
   const [menuAcik, setMenuAcik] = useState(false);
   const [malzemeMenuAcik, setMalzemeMenuAcik] = useState(false);
 
-  // Yalnizca gorsel onizleme amacli; dogrulama ve is kurallari her zaman @ekipman/core tarafindan yapilir.
+  // Yalnızca arayüz önizlemesi için; asıl doğrulama @ekipman/core içinde yapılır.
   const cozulmusEkipmanId = useMemo(() => {
     if (!qrMetni.trim()) return null;
     return qrCoz(qrMetni);
@@ -96,7 +96,6 @@ export function IslemEkrani({
 
   return (
     <View style={{ gap: 14 }}>
-      {/* 3 Ana Islem Sekmesi */}
       <View style={styles.sekmeKapsul}>
         {SEKMELER.map(({ kod, etiket }) => {
           const aktif = aktifSekme === kod;
@@ -147,7 +146,6 @@ export function IslemEkrani({
             </View>
           </View>
 
-          {/* QR Onizleme Karti */}
           {qrMetni.trim().length > 0 && (
             <View
               style={[
@@ -182,7 +180,6 @@ export function IslemEkrani({
             </View>
           )}
 
-          {/* Odunc Verilecek Kullanici Secimi (Ust Katman Acilir Menu) */}
           {seciliTur === 'ODUNC' && (
             <View style={{ gap: 8, zIndex: 30, position: 'relative' }}>
               <Text style={ortakStiller.bolumBaslik}>Kullanıcı Seçin</Text>

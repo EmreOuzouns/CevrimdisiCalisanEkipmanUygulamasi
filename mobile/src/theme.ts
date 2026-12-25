@@ -1,20 +1,20 @@
 import { Platform, StyleSheet } from 'react-native';
 
 export const RENKLER = {
-  primary: '#2F3A28',      // Koyu Haki
-  primaryLight: '#3F4D36', // Orta Haki
-  secondary: '#D49B1A',    // Sıcak Sarı / Hardal
+  primary: '#2F3A28',
+  primaryLight: '#3F4D36',
+  secondary: '#D49B1A',
   secondarySoft: '#FEF6DF',
-  background: '#F3F2EC',   // Sıcak Taş Zemini
+  background: '#F3F2EC',
   surface: '#FFFFFF',
-  success: '#2E7D32',      // Orman Yeşili
+  success: '#2E7D32',
   successSoft: '#E8F5E9',
-  error: '#C63D2F',        // Kiremit Kırmızısı
+  error: '#C63D2F',
   errorSoft: '#FDECEC',
-  warning: '#D9820B',      // Kehribar
+  warning: '#D9820B',
   warningSoft: '#FFF3CD',
-  text: '#1E2419',         // Koyu Zeytin
-  secondaryText: '#5E6655',// Mat Haki Gri
+  text: '#1E2419',
+  secondaryText: '#5E6655',
   border: '#E0DFD5',
   muted: '#E8E6DC'
 } as const;

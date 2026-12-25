@@ -45,7 +45,6 @@ export function AnaSayfaEkrani({
 
   return (
     <View style={styles.kapsayici}>
-      {/* Birlesik Terminal ve Ozet Karti */}
       <View style={[styles.terminalKart, GOLGE]}>
         <View style={styles.terminalUst}>
           <Cpu size={14} color={RENKLER.secondary} />
@@ -83,7 +82,6 @@ export function AnaSayfaEkrani({
         </View>
       </View>
 
-      {/* Esit ve Birlesik Hizli Islem Cubugu */}
       <View style={styles.ucKolonSatir}>
         <TouchableOpacity
           style={[styles.komutPill, GOLGE]}
@@ -113,7 +111,6 @@ export function AnaSayfaEkrani({
         </TouchableOpacity>
       </View>
 
-      {/* Islem Gecmisi */}
       <View style={{ gap: 8 }}>
         <View style={styles.bolumSatiri}>
           <Text style={ortakStiller.bolumBaslik}>İşlem Geçmişi</Text>

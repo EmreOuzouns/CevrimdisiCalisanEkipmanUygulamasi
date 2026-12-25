@@ -1,0 +1,28 @@
+{
+  "ayarlar": { "pil_esigi": 15, "mobil_paket": 1, "ilk_bekleme_sn": 4, "en_fazla_bekleme_sn": 32 },
+  "roller": {
+    "OGRENCI": { "en_fazla_ekipman": 1 },
+    "ARASTIRMACI": { "en_fazla_ekipman": 3 }
+  },
+  "kullanicilar": [
+    { "id": "u1", "ad": "Kerem Ak", "rol": "OGRENCI" },
+    { "id": "u2", "ad": "Selin Koç", "rol": "OGRENCI" },
+    { "id": "u3", "ad": "Doç. Dr. Murat Can", "rol": "ARASTIRMACI" }
+  ],
+  "ekipmanlar": [
+    { "id": "E1", "ad": "STM32 Kartı" },
+    { "id": "E2", "ad": "Raspberry Pi 5" },
+    { "id": "E3", "ad": "VR Gözlüğü" },
+    { "id": "E4", "ad": "FPGA Geliştirme Kiti" }
+  ],
+  "malzemeler": [
+    { "id": "M1", "ad": "Lehim Teli", "stok": 3 },
+    { "id": "M2", "ad": "SD Kart", "stok": 2 }
+  ],
+  "cihazlar": [
+    { "id": "T1", "no": 1, "ad": "Lab 1" },
+    { "id": "T2", "no": 2, "ad": "Lab 2" },
+    { "id": "T3", "no": 3, "ad": "Lab 3" },
+    { "id": "T4", "no": 4, "ad": "Lab 4" }
+  ]
+}

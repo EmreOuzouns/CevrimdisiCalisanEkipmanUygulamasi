@@ -1,8 +1,5 @@
 import { BaslangicVerisi, CihazTanimi, Ekipman, Kullanici, Malzeme, Rol } from './model';
 
-/**
- * baslangic.json metnini okuyup yapilandirilmis BaslangicVerisi nesnesine donusturur.
- */
 export function baslangicYukle(jsonMetni: string): BaslangicVerisi {
   const ham = JSON.parse(jsonMetni);
 

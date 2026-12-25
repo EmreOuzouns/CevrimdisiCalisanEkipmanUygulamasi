@@ -79,7 +79,6 @@ export function SenkronEkrani({
 
   return (
     <View style={{ gap: 14 }}>
-      {/* Birlesik Baglanti Durumu ve Senkron Istatistikleri Karti */}
       <View style={[ortakStiller.kart, GOLGE, { gap: 12 }]}>
         <View style={styles.durumUst}>
           <View
@@ -147,7 +146,6 @@ export function SenkronEkrani({
         </View>
       </View>
 
-      {/* Geri Alinan Islemler Uyarisi */}
       {geriAlinanlar.length > 0 && (
         <View style={styles.geriAlinanKart}>
           <View style={styles.satirArasi}>
@@ -172,7 +170,6 @@ export function SenkronEkrani({
         </View>
       )}
 
-      {/* Islem Gecmisi */}
       <View style={{ gap: 10 }}>
         <Text style={ortakStiller.bolumBaslik}>İşlem Geçmişi ({tumIslemler.length})</Text>
 
@@ -250,7 +247,6 @@ export function SenkronEkrani({
         )}
       </View>
 
-      {/* Islem Detay Modali */}
       <Modal visible={seciliIslem !== null} transparent animationType="fade">
         <View style={styles.modalArka}>
           <SafeAreaView style={styles.modalKart}>

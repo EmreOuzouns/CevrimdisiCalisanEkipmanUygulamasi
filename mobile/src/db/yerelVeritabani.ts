@@ -109,9 +109,7 @@ export function kaliciDurumuOku(): CihazKaliciDurum {
   };
 }
 
-/**
- * K10: Bekleyen islemler, bilinen kayit, saat ve sayaci tek SQLite transaction icinde atomik olarak yazar.
- */
+// Bekleyenler, bilinen kayıt, saat ve sayaç tek SQLite transaction içinde yazılır.
 export function kaliciDurumuAtomikKaydet(durum: CihazKaliciDurum): void {
   db.withTransactionSync(() => {
     metaYaz('saat', String(durum.saat));

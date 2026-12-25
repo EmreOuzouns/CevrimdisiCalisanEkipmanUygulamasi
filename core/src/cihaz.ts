@@ -28,17 +28,16 @@ export type CihazSenkronSonucu =
   | { basarili: false; kod: HataKodu };
 
 export class CihazMotoru {
-  // Kalici veriler (yerel veri tabaninda tutulur)
+  // Yerel veritabanında saklanır, uygulama kapansa da korunur
   private bekleyenIslemler: Islem[] = [];
   private bilinenKayit: Islem[] = [];
   saat = 0;
   islemSayaci = 0;
 
-  // Bellekte tutulan veriler (uygulama kapaninca sifirlanir)
+  // Yalnızca bellekte tutulur, yeniden açılışta sıfırlanır
   hataSayisi = 0;
   sonrakiDeneme = 0;
 
-  // Cihaz ozellikleri (uygulama kapaninca degismez)
   acik = true;
   agTuru: AgTuru = 'WIFI';
   pilDuzeyi = 100;
@@ -134,7 +133,6 @@ export class CihazMotoru {
       hata_kodu: null
     };
 
-    // K6: Yerel gorunum uzerinde K4 kontrolu
     const mevcutGorunum = this.yerelGorunum().gorunum;
     const ekipmanKopya = { ...mevcutGorunum.ekipmanlar };
     const stokKopya = { ...mevcutGorunum.stoklar };
@@ -153,7 +151,6 @@ export class CihazMotoru {
       return { basarili: false, kod: denetim.hata_kodu ?? 'BULUNAMADI' };
     }
 
-    // K10: Yazim sirasinda kapanma
     if (yazimdaKapanma) {
       this.kapat();
       return { basarili: false, kod: 'UYGULAMA_KAPANDI' };

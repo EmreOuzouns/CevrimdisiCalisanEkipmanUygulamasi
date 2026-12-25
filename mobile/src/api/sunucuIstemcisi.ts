@@ -28,7 +28,7 @@ export async function sunucuyaSenkronGonder(
   const veri = await yanit.json();
 
   if (yanitKaybiSimulasyonu) {
-    // Istek sunucuya ulasip islendi, ancak yanit islenmeden atilir (K7).
+    // İstek sunucuya ulaştı ama yanıtı bilinçli olarak atıyoruz.
     return {
       gonderilen: 0,
       tekrar: 0,

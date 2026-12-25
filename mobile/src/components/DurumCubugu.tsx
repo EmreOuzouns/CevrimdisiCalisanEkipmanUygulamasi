@@ -13,7 +13,7 @@ import {
 import { AgTuru } from '@ekipman/core';
 import { RENKLER } from '../theme';
 
-interface DurumHeaderProps {
+interface DurumCubuguProps {
   etkinAg: AgTuru;
   etkinPil: number;
   pilEsigi: number;
@@ -23,7 +23,7 @@ interface DurumHeaderProps {
   baslik?: string;
 }
 
-export function DurumHeader({
+export function DurumCubugu({
   etkinAg,
   etkinPil,
   pilEsigi,
@@ -31,7 +31,7 @@ export function DurumHeader({
   saat,
   onGeri,
   baslik
-}: DurumHeaderProps) {
+}: DurumCubuguProps) {
   const pilDusuk = etkinPil < pilEsigi;
 
   const AgIkon = etkinAg === 'WIFI' ? Wifi : etkinAg === 'MOBIL' ? Signal : WifiOff;

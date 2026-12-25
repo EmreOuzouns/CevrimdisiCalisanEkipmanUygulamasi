@@ -50,7 +50,6 @@ export function EnvanterEkrani({ baslangic, gorunum }: EnvanterEkraniProps) {
     <View style={{ gap: 14 }}>
       <Text style={styles.sayfaBaslik}>Envanter</Text>
 
-      {/* Genisleyen Arama Cubugu + Yatay Filtre Haplari */}
       <View style={styles.ustKontrolSatiri}>
         {aramaAcik ? (
           <View style={[styles.genisAramaKutu, GOLGE]}>

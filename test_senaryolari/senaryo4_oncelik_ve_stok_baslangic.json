@@ -1,0 +1,19 @@
+{
+  "ayarlar": { "pil_esigi": 25, "mobil_paket": 2, "ilk_bekleme_sn": 3, "en_fazla_bekleme_sn": 12 },
+  "roller": {
+    "OGRENCI": { "en_fazla_ekipman": 2 }
+  },
+  "kullanicilar": [
+    { "id": "u1", "ad": "Deniz Yıldız", "rol": "OGRENCI" }
+  ],
+  "ekipmanlar": [
+    { "id": "E1", "ad": "3B Yazıcı Kalibrasyon Kiti" }
+  ],
+  "malzemeler": [
+    { "id": "M1", "ad": "PLA Filament", "stok": 5 }
+  ],
+  "cihazlar": [
+    { "id": "T1", "no": 1, "ad": "Depo Tableti" },
+    { "id": "T2", "no": 2, "ad": "Atölye Tableti" }
+  ]
+}

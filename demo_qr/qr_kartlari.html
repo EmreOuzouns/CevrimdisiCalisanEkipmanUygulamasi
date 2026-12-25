@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <title>Demo QR Kodları (K9 Biçimi)</title>
+  <title>Demo QR Kodları</title>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; padding: 24px; max-width: 960px; margin: 0 auto; }
     h1 { margin-bottom: 6px; }
@@ -20,13 +20,13 @@
 </head>
 <body>
   <h1>Ekipman Demo QR Kodları</h1>
-  <p>K9 kuralı: <code>EKP-&lt;ekipman&gt;-&lt;kontrol&gt;</code> (ASCII toplamı mod 100). Kamerayla okutabilir veya metinleri elle girebilirsiniz.</p>
+  <p>Biçim: <code>EKP-&lt;ekipman&gt;-&lt;kontrol&gt;</code>. Kontrol hanesi ekipman kodundaki karakterlerin ASCII toplamının 100'e bölümünden kalandır. Kartları kamerayla okutabilir veya metni elle girebilirsiniz.</p>
 
   <div class="grid" id="kartlar"></div>
 
   <div class="custom">
     <div>
-      <strong>Özel QR Üret (K9):</strong>
+      <strong>Özel QR Üret:</strong>
       <div class="desc">Yeni ekipman ID girin (örn. E4)</div>
     </div>
     <input id="ekipmanInput" type="text" value="E4" placeholder="Ekipman ID" />
@@ -35,7 +35,7 @@
   </div>
 
   <script>
-    // Standart QR Kod (Model 2, Version 1-3, Byte Modu, ECC-L) — Cevrimdisi saf JS uretici
+    // Model 2, Version 1-3, Byte modu, ECC-L. İnternet bağlantısı olmadan QR üretir.
     const QR = (() => {
       const GF_EXP = new Uint8Array(512);
       const GF_LOG = new Uint8Array(256);
