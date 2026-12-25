@@ -1,5 +1,7 @@
 # Çevrimdışı Çalışan Ekipman Uygulaması
 
+![CI](https://github.com/EmreOuzouns/CevrimdisiCalisanEkipmanUygulamasi/actions/workflows/ci.yml/badge.svg)
+
 Üniversite laboratuvarlarında ödünç verilen ekipmanları (geliştirme kartları, Raspberry Pi, VR gözlükleri) ve sarf malzemelerini (filament, microSD kart) internet bağlantısı kesildiğinde de takip edebilmek için yazılmış bir sistemdir.
 
 Ağ kesildiğinde tabletler işlem kaydetmeye devam eder. Bağlantı geri geldiğinde sunucu ve cihazlar tüm işlemleri aynı sıraya dizip baştan oynatır, çelişen kayıtları her yerde aynı kararla çözer.

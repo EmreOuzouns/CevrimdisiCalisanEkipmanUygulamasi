@@ -15,7 +15,8 @@
   ],
   "scripts": {
     "build": "npm run build --workspace=core && npm run build --workspace=cli && npm run build --workspace=server",
-    "test": "npm test --workspace=core"
+    "test:scenarios": "node scripts/senaryo-test.mjs",
+    "test": "npm test --workspace=core && npm run test:scenarios"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

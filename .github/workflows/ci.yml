@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install root workspace dependencies
+        run: npm ci
+
+      - name: Build core, cli and server
+        run: npm run build
+
+      - name: Run unit and scenario tests
+        run: npm test
+
+      - name: Smoke test calistir.sh
+        run: bash calistir.sh ornekler/baslangic.json ornekler/komutlar.jsonl > /dev/null
+
+      - name: Install and typecheck mobile app
+        run: |
+          npm --prefix mobile ci
+          npm --prefix mobile run typecheck
